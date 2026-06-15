@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Osteologic - Coloană Interactivă</title>
+    <style>
+        /* --- STILIZARE INTEGRALĂ PREMIUM --- */
+        :root {
+            --bg-color: #060709;
+            --panel-bg: #0d0e12;
+            --text-dark: #f1f2f7;
+            --text-muted: #64677a;
+            --line-color: #1f212d;
+            --accent-blue: #00e5ff;
+            --font-main: 'Times New Roman', Times, serif;
+            --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            padding: 20px 20px 10px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Previne scroll-ul când ecranul de start este activ */
+        }
+
+        /* --- ECRAN DE PORNIRE (INTRO / JOC) --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #040507;
+            background-image: radial-gradient(circle at center, #0d1117 0%, #040507 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .intro-card {
+            text-align: center;
+            padding: 40px;
+            border: 1px solid var(--line-color);
+            background: rgba(13, 14, 18, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .intro-title {
+            font-family: var(--font-main);
+            font-size: 32px;
+            color: var(--text-dark);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .intro-subtitle {
+            font-size: 14px;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+        }
+
+        /* Butonul ÎNCEPE */
+        .start-btn {
+            background: transparent;
+            border: 2px solid var(--accent-blue);
+            color: var(--text-dark);
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .start-btn:hover {
+            background-color: var(--accent-blue);
+            color: #000;
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Secțiunea Nume Text Direct */
+        .author-box {
+            margin-top: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-dark);
+        }
+
+        /* Clasa care ascunde ecranul */
+        .hide-screen {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        /* --- CONTAINERUL PRINCIPAL ATLAS --- */
+        .encyclopedia-container {
+            background-color: var(--panel-bg);
+            width: 100%;
+            max-width: 1350px;
+            height: 865px;
+            border: 1px solid var(--line-color);
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
+            display: grid;
+            grid-template-columns: 360px 1fr 370px;
+            overflow: hidden;
+        }
+
+        /* --- STÂNGA: PREZENTĂRI DINAMICE --- */
+        .sidebar-left {
+            border-right: 1px dashed var(--line-color);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            background-color: rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+        }
+        .academic-stamp {
+            border: 1px solid var(--line-color);
+            padding: 12px;
+            text-align: center;
+            font-family: var(--font-main);
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .general-presentation-box {
+            border: 1px solid var(--line-color);
+            background-color: rgba(255, 255, 255, 0.02);
+            padding: 18px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #b4b7c7;
+            text-align: justify;
+            position: relative;
+        }
+        .general-presentation-box h3 {
+            font-family: var(--font-main);
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--line-color);
+            padding-bottom: 5px;
+        }
+        .general-presentation-box ul {
+            margin-top: 8px;
+            margin-bottom: 12px;
+            padding-left: 18px;
+        }
+        .general-presentation-box li {
+            margin-bottom: 8px;
+        }
+        
+        .wiki-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #1a1c26;
+            border: 1px solid #2d3142;
+            color: #e2e4ed;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+        }
+        .wiki-badge:hover {
+            background-color: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+        .wiki-badge .wiki-logo {
+            width: 14px;
+            height: 14px;
+            background-color: #fff;
+            color: #000;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Georgia, serif;
+            font-size: 10px;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+
+        .component-focus-box {
+            margin-top: auto;
+            border-top: 1px solid var(--line-color);
+            padding-top: 25px;
+        }
+        .focus-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); }
+        .focus-name { font-family: var(--font-main); font-size: 22px; color: var(--text-dark); min-height: 60px; margin-top: 5px; }
+
+        /* --- CENTRU: MEDIUL GRAFIC --- */
+        .main-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #030406;
+            position: relative;
+        }
+        .top-navbar {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--line-color);
+            padding-bottom: 15px;
+            margin-bottom: 10px;
+        }
+        .nav-btn {
+            background: none;
+            border: 1px solid var(--line-color);
+            font-family: var(--font-sans);
+            font-size: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+        .nav-btn.active {
+            color: var(--text-dark);
+            border-color: var(--accent-blue);
+            background-color: rgba(0, 229, 255, 0.05);
+        }
+
+        .visualizer-container {
+            width: 100%;
+            height: 720px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .view-section {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .view-section.active { display: flex; }
+
+        .anatomy-img {
+            max-height: 85%;
+            max-width: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .toggle-view-btn {
+            margin-top: 15px;
+            background-color: #12141c;
+            border: 1px solid #232635;
+            color: var(--accent-blue);
+            padding: 10px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .toggle-view-btn:hover {
+            background-color: var(--accent-blue);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 225, 255, 0.4);
+        }
+
+        /* --- STRATUL INTERACTIV (COLOANĂ) --- */
+        .interactive-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 85%;
+            pointer-events: auto;
+        }
+        
+        .visible-rect {
+            cursor: pointer;
+            stroke-width: 2;
+            fill-opacity: 0.25;
+        }
+        
+        .visible-rect.selected {
+            fill-opacity: 0.55;
+            stroke: #ffffff !important;
+            stroke-width: 3;
+        }
+
+        .cervicala { fill: #ffeb3b; stroke: #ffeb3b; }
+        .toracala { fill: #f44336; stroke: #f44336; }
+        .lombara { fill: #2196f3; stroke: #2196f3; }
+        .sacrala { fill: #ff9800; stroke: #ff9800; }
+        .coccigiana { fill: #4caf50; stroke: #4caf50; }
+
+        /* --- DREAPTĂ: FIȘĂ INFOGRAFICĂ --- */
+        .sidebar-right {
+            border-left: 1px dashed var(--line-color);
+            background-color: rgba(0, 0, 0, 0.1);
+            padding: 35px 30px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .system-tag { font-size: 9px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-blue); margin-bottom: 6px; display: block; }
+        .main-title { font-family: var(--font-main); font-size: 26px; line-height: 1.2; color: var(--text-dark); border-bottom: 1px solid var(--line-color); padding-bottom: 15px; }
+        .info-meta { font-size: 11px; color: var(--text-muted); margin: 20px 0; text-transform: uppercase; letter-spacing: 1.5px; }
+        .info-body { font-family: var(--font-main); font-size: 15px; line-height: 1.6; color: #b4b7c7; text-align: justify; }
+        .placeholder-text { color: var(--text-muted); font-style: italic; text-align: center; margin-top: 60px; }
+        
+        .oase-lista {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .oase-lista li {
+            font-family: var(--font-sans);
+            font-size: 14px;
+            color: #d1d4e0;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            letter-spacing: 0.5px;
+        }
+
+        .technical-widgets { margin-top: auto; border-top: 1px solid var(--line-color); padding-top: 25px; display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+
+        /* --- SUBSOL: SEMNĂTURĂ --- */
+        .site-footer {
+            margin-top: 15px;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- --- ECRAN INTRODUCTIV TIP JOC --- -->
+    <div id="welcome-screen">
+        <div class="intro-card">
+            <h1 class="intro-title">Atlas Osteologic</h1>
+            <div class="intro-subtitle">Ghid Anatomic Interactiv</div>
+            
+            <!-- Butonul de intrare pe site -->
+            <button class="start-btn" onclick="startApp()">Începe</button>
+            
+            <!-- Numele tău afișat direct -->
+            <div class="author-box">
+                Pletea Nicola Teodora
+            </div>
+        </div>
+    </div>
+
+    <!-- --- SITE-UL PRINCIPAL (CONȚINUT) --- -->
+    <div class="encyclopedia-container">
+        
+        <div class="sidebar-left">
+            <div>
+                <div class="academic-stamp">Registru Osteologic</div>
+                
+                <div id="dynamic-left-box" class="general-presentation-box">
+                    <h3>Prezentare generală</h3>
+                    <p>Scheletul uman cuprinde 206 oase. Acestea se află sub controlul a sute de mușchi scheletici care la rândul lor sunt controlați pe calea impulsurilor nervoase primite de la SNC.</p>
+                    <p style="margin-top: 8px;">Din punct de vedere anatomic, scheletul se împarte în:</p>
+                    <ul>
+                        <li><strong>Schelet axial</strong> (alcătuit din 80 de oase): oasele axului central al corpului (craniu, coloană vertebrală, cușca toracică și osul hioid); Practic, toate oasele capului și trunchiului sunt oase axiale.</li>
+                        <li><strong>Scheletul membrelor</strong> (alcătuit din 126 de oase): oasele membrelor superioare și inferioare (oase periferice) și oasele care le permit atașarea de corp (centuri).</li>
+                    </ul>
+                    <a href="https://ro.wikipedia.org/wiki/Schelet_uman" target="_blank" class="wiki-badge"><span class="wiki-logo">W</span> Sursa: Wikipedia</a>
+                </div>
+            </div>
+            
+            <div class="component-focus-box">
+                <span class="focus-label">Identificare Segment</span>
+                <div id="stanga-nume-element" class="focus-name">—</div>
+            </div>
+        </div>
+
+        <div class="main-display">
+            <div class="top-navbar">
+                <button class="nav-btn active" onclick="switchSection('schelet', this)">1. Schelet Complet</button>
+                <button class="nav-btn" onclick="switchSection('mana', this)">2. Oasele Mâinii</button>
+                <button class="nav-btn" onclick="switchSection('coloana', this)">3. Coloană Lateral</button>
+                <button class="nav-btn" onclick="switchSection('craniu', this)">4. Craniu 3/4</button>
+            </div>
+
+            <div class="visualizer-container">
+                
+                <div id="sec-schelet" class="view-section active">
+                    <img src="schelete.png" class="anatomy-img" alt="Schelet Complet">
+                </div>
+
+                <div id="sec-mana" class="view-section">
+                    <img id="mana-img-element" src="mana.png" class="anatomy-img" alt="Oasele Mâinii">
+                    <button class="toggle-view-btn" onclick="toggleManaImage()">Schimbă Perspectiva (Compară)</button>
+                </div>
+
+                <div id="sec-coloana" class="view-section">
+                    <img src="coloana.png" class="anatomy-img" alt="Coloana Vertebrala Lateral">
+                    <svg class="interactive-overlay" viewBox="0 0 400 720">
+                        <rect class="visible-rect cervicala" x="110" y="30" width="160" height="100" rx="5" data-id="col_cervicala"/>
+                        <rect class="visible-rect toracala" x="110" y="145" width="190" height="230" rx="5" data-id="col_toracala"/>
+                        <rect class="visible-rect lombara" x="100" y="390" width="160" height="145" rx="5" data-id="col_lombara"/>
+                        <rect class="visible-rect sacrala" x="120" y="550" width="130" height="110" rx="5" data-id="col_sacru"/>
+                        <rect class="visible-rect coccigiana" x="165" y="670" width="60" height="45" rx="5" data-id="col_coccis"/>
+                    </svg>
+                </div>
+
+                <div id="sec-craniu" class="view-section">
+                    <img src="craniu.png" class="anatomy-img" alt="Craniu Referință">
+                </div>
+
+            </div>
+        </div>
+
+        <div class="sidebar-right">
+            <div class="panel-header-section">
+                <span id="info-tag" class="system-tag">Componente Scheletice</span>
+                <h2 id="info-titlu" class="main-title">Clasificare Oase</h2>
+            </div>
+
+            <div id="info-sub" class="info-meta">Inventar Anatomic</div>
+            
+            <div id="info-text" class="info-body">
+                <ul class="oase-lista">
+                    <li>Osul hioid</li>
+                    <li>Claviculele</li>
+                    <li>Omoplații</li>
+                    <li>Sternul</li>
+                    <li>Coastele</li>
+                    <li>Humerus</li>
+                    <li>Radius</li>
+                    <li>Ulna</li>
+                    <li>Oasele coxale</li>
+                    <li>Femur</li>
+                    <li>Patela</li>
+                    <li>Tibia</li>
+                    <li>Fibula</li>
+                    <li>Tarsienele</li>
+                    <li>Metatarsienele</li>
+                    <li>Falangele piciorului</li>
+                </ul>
+            </div>
+
+            <div class="technical-widgets">
+                <div><div>GRAFICĂ</div><div style="font-weight:bold; color:var(--text-dark);">IMAGINI CURATE</div></div>
+                <div><div>HARTĂ COLOANĂ</div><div style="font-weight:bold; color:#ffb300;">ACTIVĂ</div></div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="site-footer">
+        Site realizat de Pletea Nicola Teodora
+    </footer>
+
+    <script>
+        // Ascunderea ecranului la apăsarea pe Începe
+        function startApp() {
+            const welcomeScreen = document.getElementById('welcome-screen');
+            welcomeScreen.classList.add('hide-screen');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Date pentru segmentele interactive ale coloanei
+        const dateColoana = {
+            col_cervicala: { titlu: "Segmentul Cervical - 7 vertebre (Galben)", sub: "Vertebrele C1 - C7", text: "Porțiunea superioară a axului vertebral. Susține cutia craniană și oferă suport flexibil pentru mobilitatea gâtului." },
+            col_toracala: { titlu: "Segmentul Toracal - 12 vertebre (Roșu)", sub: "Vertebrele T1 - T12", text: "Segmentul median, conectat direct cu cele 12 perechi de coaste pentru a asigura structura stabilă a cutiei toracice." },
+            col_lombara: { titlu: "Segmentul Lombar - 5 vertebre (Albastru)", sub: "Vertebrele L1 - L5", text: "Vertebrele inferioare masive, proiectate structural pentru a prelua și distribui greutatea întregului trunchi." },
+            col_sacru: { titlu: "Osul Sacru - 5 vertebre (Portocaliu)", sub: "Fuziunea S1 - S5", text: "Structură osoasă triunghiulară solidă care sudează coloana de centura pelviană, distribuind forțele spre membrele inferioare." },
+            col_coccis: { titlu: "Coccis - 4-5 vertebre (Verde)", sub: "Vertebre Coccigiene", text: "Zona terminală redusă a coloanei vertebrale, având rol de punct de inserție pentru diverse ligamente și mușchi pelvieni." }
+        };
+
+        // Texte dedicate pentru panoul din STÂNGA
+        const texteStanga = {
+            schelet: `
+                <h3>Prezentare generală</h3>
+                <p>Scheletul uman cuprinde 206 oase. Acestea se află sub controlul a sute de mușchi scheletici care la rândul lor sunt controlați pe calea impulsurilor nervoase primite de la SNC.</p>
+                <p style="margin-top: 8px;">Din punct de vedere anatomic, scheletul se împarte în:</p>
+                <ul>
+                    <li><strong>Schelet axial</strong> (alcătuit din 80 de oase): oasele axului central al corpului (craniu, coloană vertebrală, cușca toracică și osul hioid); Practic, toate oasele capului și trunchiului sunt oase axiale.</li>
+                    <li><strong>Scheletul membrelor</strong> (alcătuit din 126 de oase): oasele membrelor superioare și inferioare (oase periferice) și oasele care le permit atașarea de corp (centuri).</li>
+                </ul>
+                <a href="https://ro.wikipedia.org/wiki/Schelet_uman" target="_blank" class="wiki-badge"><span class="wiki-logo">W</span> Sursa: Wikipedia</a>
+            `,
+            mana: `
+                <h3>Oasele Mâinii</h3>
+                <p>Oasele mâinii sunt în număr de <strong>27</strong>, repartizate structural în trei mari grupuri:</p>
+                <ul>
+                    <li><strong>Oasele carpiene (8 oase):</strong> Dispuse în două rânduri distincte:
+                        <br>• <em>Rândul proximal:</em> scafoidul, semilunarul, piramidalul și pisiformul.
+                        <br>• <em>Rândul distal:</em> trapez, trapezoid, hamat și capitat.
+                    </li>
+                    <li><strong>Oasele metacarpiene (5 oase):</strong> Se numerotează radio-ulnar. Fiecare metacarpian prezintă o bază, un corp și un cap care se articulează cu falanga proximală.</li>
+                    <li><strong>Falangele (14 oase):</strong> Câte 3 pentru fiecare deget cu excepția policelui care prezintă doar 2 falange. Se diferențiază falanga proximală, falanga mijlocie și falanga distală.</li>
+                </ul>
+                <a href="https://ro.wikipedia.org/wiki/Oasele_%C8%99i_mu%C8%9chii_m%C3%A2inii" target="_blank" class="wiki-badge"><span class="wiki-logo">W</span> Sursa: Wikipedia</a>
+            `,
+            coloana: `
+                <h3>Șira Spinării</h3>
+                <p><strong>Coloana vertebrală</strong>, cunoscută și sub numele de șira spinării, face parte din scheletul axial.</p>
+                <ul>
+                    <li><strong>Caracteristică definitorie:</strong> Este caracteristica definitorie a unei vertebrate în care notocordul (o tijă flexibilă cu compoziție uniformă) găsită în toate cordatele a fost înlocuită cu o serie segmentată de os: vertebre separate de discuri intervertebrale.</li>
+                    <li><strong>Rol protector fundamental:</strong> Coloana vertebrală adăpostește canalul spinal, o cavitate care cuprinde și protejează măduva spinării.</li>
+                </ul>
+                <a href="https://ro.wikipedia.org/wiki/Coloan%C4%83_vertebral%C4%83" target="_blank" class="wiki-badge"><span class="wiki-logo">W</span> Sursa: Wikipedia</a>
+            `,
+            craniu: `
+                <h3>Masivul Cranio-Facial</h3>
+                <p>Scheletul capului sau masivul scheletic cranio-facial este un ansamblu de oase ale craniului (în latină <em>ossa cranii</em>) și ale feței (în latină <em>ossa faciei</em>) cunoscut și sub numele de țeastă, scăfârlie, hârcă sau cap. Cel din urmă termen este impropriu din punct de vedere anatomic deoarece craniul este de fapt o parte care constituie capul.</p>
+                <p style="margin-top: 8px;">Cu toate acestea, în alte domenii cum ar fi embriologia sau biologia, craniul este considerat ca fiind sinonim al capului.</p>
+                <ul>
+                    <li><strong>Distincția anatomică:</strong> În esență craniul conține encefalul în timp ce fața este zona în care se află mușchii mimicii, mușchii cu care se realizează mestecatul și câteva dintre organele de simț.</li>
+                </ul>
+                <a href="https://ro.wikipedia.org/wiki/Craniu" target="_blank" class="wiki-badge"><span class="wiki-logo">W</span> Sursa: Wikipedia</a>
+            `
+        };
+
+        // Interschimbarea imaginilor mâinii
+        function toggleManaImage() {
+            const imgElement = document.getElementById('mana-img-element');
+            if (imgElement.src.endsWith('mana.png')) {
+                imgElement.src = 'mana2.png';
+            } else {
+                imgElement.src = 'mana.png';
+            }
+        }
+
+        function switchSection(sectionId, btnElement) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.visible-rect').forEach(el => el.classList.remove('selected'));
+
+            document.getElementById(`sec-${sectionId}`).classList.add('active');
+            btnElement.classList.add('active');
+
+            // Actualizare panou stânga
+            document.getElementById('dynamic-left-box').innerHTML = texteStanga[sectionId];
+
+            // Actualizare panou dreapta
+            if (sectionId === 'schelet') {
+                document.getElementById('info-tag').innerText = "Componente Scheletice";
+                document.getElementById('info-titlu').innerText = "Clasificare Oase";
+                document.getElementById('info-sub').innerText = "Inventar Anatomic";
+                document.getElementById('info-text').innerHTML = `
+                    <ul class="oase-lista">
+                        <li>Osul hioid</li>
+                        <li>Claviculele</li>
+                        <li>Omoplații</li>
+                        <li>Sternul</li>
+                        <li>Coastele</li>
+                        <li>Humerus</li>
+                        <li>Radius</li>
+                        <li>Ulna</li>
+                        <li>Oasele coxale</li>
+                        <li>Femur</li>
+                        <li>Patela</li>
+                        <li>Tibia</li>
+                        <li>Fibula</li>
+                        <li>Tarsienele</li>
+                        <li>Metatarsienele</li>
+                        <li>Falangele piciorului</li>
+                    </ul>`;
+            } else if (sectionId === 'mana') {
+                document.getElementById('info-tag').innerText = "Vizualizare Detaliată";
+                document.getElementById('info-titlu').innerText = "Oasele Mâinii";
+                document.getElementById('info-sub').innerText = "Mod Afișare";
+                document.getElementById('info-text').innerHTML = ``;
+            } else if (sectionId === 'coloana') {
+                document.getElementById('info-tag').innerText = "Coloană Vertebrală";
+                document.getElementById('info-titlu').innerText = "Analiză pe Segmente";
+                document.getElementById('info-sub').innerText = "Selectați un bloc colorat";
+                document.getElementById('info-text').innerHTML = `<p class="placeholder-text">Faceți click direct pe dreptunghiurile colorate (Galben, Roșu, Albastru, Portocaliu, Verde) de pe coloană.</p>`;
+            } else if (sectionId === 'craniu') {
+                document.getElementById('info-tag').innerText = "Componente Craniu";
+                document.getElementById('info-titlu').innerText = "Oasele Capului";
+                document.getElementById('info-sub').innerText = "Inventar Cranio-Facial";
+                document.getElementById('info-text').innerHTML = `
+                    <ul class="oase-lista">
+                        <li>Osul frontal</li>
+                        <li>Oasele parietale</li>
+                        <li>Oasele temporale</li>
+                        <li>Osul occipital</li>
+                        <li>Osul sfenoid</li>
+                        <li>Osul etmoid</li>
+                        <li>Oasele nazale</li>
+                        <li>Oasele lacrimale</li>
+                        <li>Oasele zigomatice</li>
+                        <li>Oasele maxilare</li>
+                        <li>Oasele palatine</li>
+                        <li>Cornetele nazale inferioare</li>
+                        <li>Vomerul</li>
+                        <li>Mandibula</li>
+                    </ul>`;
+            }
+            document.getElementById('stanga-nume-element').innerText = "—";
+        }
+
+        document.querySelectorAll('.visible-rect').forEach(element => {
+            element.addEventListener('click', function() {
+                document.querySelectorAll('.visible-rect').forEach(el => el.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                const idElement = this.getAttribute('data-id');
+                const dateSegment = dateColoana[idElement];
+
+                if(dateSegment) {
+                    document.getElementById('stanga-nume-element').innerText = dateSegment.titlu.split(' -')[0];
+                    document.getElementById('info-titlu').innerText = dateSegment.titlu;
+                    document.getElementById('info-sub').innerText = dateSegment.sub;
+                    document.getElementById('info-text').innerHTML = `<p>${dateSegment.text}</p>`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
